@@ -3,351 +3,1303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>찬양대 출석체크</title>
+  <title>찬양대 출석부</title>
   <style>
     :root {
-      --primary: #2c3e50;
-      --accent: #3b82f6;
-      --present: #10b981;
-      --late: #f59e0b;
-      --absent: #ef4444;
-      --bg: #f8fafc;
+      --bg: #f5f6f8;
       --card: #ffffff;
-      --border: #e2e8f0;
+      --text: #18181b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1f2937;
+      --primary-hover: #111827;
+      --accent: #334155;
+      --present: #2563eb;
+      --present-soft: #eff6ff;
+      --late: #d97706;
+      --late-soft: #fffbeb;
+      --absent: #dc2626;
+      --absent-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif; }
-    body { margin: 0; background: var(--bg); color: #1e293b; padding: 16px; }
-    .container { max-width: 960px; margin: 0 auto; }
-    header {
-      background: var(--primary); color: white; padding: 16px 20px; border-radius: 12px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    .controls {
-      background: var(--card); padding: 16px; border-radius: 12px; margin-top: 16px;
-      border: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 48px;
+      line-height: 1.5;
     }
-    input[type="date"], input[type="time"], input[type="text"], select {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem;
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
     }
-    .session-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 14px; border: 1px solid var(--border); background: #fff; border-radius: 8px;
-      cursor: pointer; font-weight: 600; color: #475569;
+
+    /* Header */
+    .page-header {
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-    .holiday-box {
-      background: #fffbeb; border: 1px solid #fde68a; padding: 14px 16px; border-radius: 12px;
-      margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
-    .holiday-box label { font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .holiday-banner {
-      display: none; background: #fef3c7; border: 2px dashed #f59e0b; padding: 32px;
-      text-align: center; border-radius: 12px; margin-top: 16px; color: #92400e; font-size: 1.15rem; font-weight: 700;
+    .page-header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
     }
-    .summary {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 16px;
+    .sync-badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center;
+    .sync-badge.live {
+      color: #065f46;
+      border-color: #a7f3d0;
+      background: #ecfdf5;
     }
-    .stat-card span { display: block; font-size: 0.85rem; color: #64748b; }
-    .stat-card strong { font-size: 1.3rem; }
-    .part-section {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-top: 16px; overflow: hidden;
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-    .part-header {
-      background: #f1f5f9; padding: 10px 16px; font-weight: 700; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: -6px 0 14px;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .summary-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .summary-card strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 1fr;
+      gap: 10px;
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="month"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      width: 100%;
+      padding: 11px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger-text {
+      background: transparent;
+      border: none;
+      color: var(--absent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+    .btn-danger-text:hover { text-decoration: underline; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+    .btn-block { width: 100%; }
+
+    /* Special Notice Banner */
+    .special-banner {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .special-banner strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+    .special-banner span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Attendance List */
+    .part-group {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .part-group-header {
+      background: #f8fafc;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #374151;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
     }
     .member-row {
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .member-row:last-child { border-bottom: none; }
-    .member-name { font-weight: 600; min-width: 90px; }
-    .status-group { display: flex; gap: 6px; }
+    .member-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .member-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+    .gender-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .status-group {
+      display: flex;
+      gap: 6px;
+    }
     .status-btn {
-      padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff;
-      cursor: pointer; font-size: 0.88rem; font-weight: 600; color: #475569;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: #4b5563;
+      cursor: pointer;
     }
-    .status-btn.present.active { background: var(--present); color: white; border-color: var(--present); }
-    .status-btn.late.active { background: var(--late); color: white; border-color: var(--late); }
-    .status-btn.absent.active { background: var(--absent); color: white; border-color: var(--absent); }
-    .detail-inputs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: flex-end; min-width: 240px; }
-    .detail-inputs input[type="text"] { flex: 1; min-width: 150px; }
-    .btn-primary {
-      background: var(--accent); color: white; border: none; padding: 8px 14px; border-radius: 8px;
-      cursor: pointer; font-weight: 600;
+    .status-btn.present.active {
+      background: var(--present-soft);
+      border-color: var(--present);
+      color: var(--present);
     }
-    .btn-sm { padding: 4px 10px; font-size: 0.82rem; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
-    .add-member-bar {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-      margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    .status-btn.late.active {
+      background: var(--late-soft);
+      border-color: var(--late);
+      color: var(--late);
+    }
+    .status-btn.absent.active {
+      background: var(--absent-soft);
+      border-color: var(--absent);
+      color: var(--absent);
+    }
+    .detail-inputs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f9fafb;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .detail-inputs input[type="time"] { width: 130px; flex-shrink: 0; }
+    .detail-inputs input[type="text"] { flex: 1; min-width: 160px; }
+
+    /* Admin Charts (Pure CSS) */
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .chart-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chart-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .bar-row {
+      margin-bottom: 10px;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .bar-fill.slate { background: #334155; }
+    .bar-fill.present { background: var(--present); border-radius: 0; }
+    .bar-fill.late { background: var(--late); border-radius: 0; }
+    .bar-fill.absent { background: var(--absent); border-radius: 0; }
+
+    /* Lists inside Admin */
+    .simple-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .simple-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.88rem;
+    }
+    .simple-list li:last-child { border-bottom: none; }
+    .empty-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .admin-entry-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .admin-entry-btn:hover {
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 340px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .modal p { margin: 0 0 14px; font-size: 0.84rem; color: var(--muted); }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .modal-actions .btn { flex: 1; }
+
+    /* Views */
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 1100;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .summary-grid { grid-template-columns: repeat(3, 1fr); }
+      .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>🎵 찬양대 출석체크</h1>
-      <div style="font-size:0.85rem; opacity:0.9;">※ 현재 로컬 저장 모드 (Firebase 연결 시 실시간 공유)</div>
-    </header>
+    <!-- ==================== 일반 화면: 출석체크 전용 ==================== -->
+    <div id="userView">
+      <div class="page-header">
+        <div>
+          <h1>찬양대 출석부</h1>
+          <p>오늘 연습에 참여한 대원을 체크하고 저장해 주세요.</p>
+        </div>
+        <span id="syncBadge" class="sync-badge">로컬 저장 모드</span>
+      </div>
 
-    <!-- 날짜 및 연습 세션 선택 -->
-    <div class="controls">
-      <input type="date" id="datePicker" />
-      <div class="session-tabs">
-        <button class="tab-btn active" data-session="wed">수요일 연습</button>
-        <button class="tab-btn" data-session="sun_am">일요일 오전 연습</button>
-        <button class="tab-btn" data-session="sun_pm">일요일 오후 연습</button>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>기록된 연습 횟수</span>
+          <strong id="sumRecords">0회</strong>
+        </div>
+        <div class="summary-card">
+          <span>전체 등록 인원</span>
+          <strong id="sumMembers">0명</strong>
+        </div>
+        <div class="summary-card">
+          <span>현재 선택(참석+지각)</span>
+          <strong id="sumSelected">0명</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">연습 출석 체크 및 수정</div>
+        <div class="form-grid">
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="sessionSelect">연습 종류</label>
+              <select id="sessionSelect">
+                <option value="wed_pm">수요일 저녁 연습</option>
+                <option value="sun_am">주일 오전 연습</option>
+                <option value="sun_pm">주일 오후 연습</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="dateInput">연습 날짜</label>
+              <input type="date" id="dateInput" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="historySelect">이전 출석 기록 불러오기</label>
+            <select id="historySelect">
+              <option value="">날짜와 연습을 선택하세요</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 특별 일정 기간 배너 -->
+      <div id="specialBanner" class="special-banner">
+        <strong id="specialBannerTitle">특별 일정</strong>
+        <span id="specialBannerDesc"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>대원 출석 체크</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" id="selectAllPresentBtn">전체 참석</button>
+            <button type="button" class="btn btn-sm" id="clearAllStatusBtn">전체 해제</button>
+          </div>
+        </div>
+        <div id="attendanceList"></div>
+
+        <div style="margin-top: 16px;">
+          <button type="button" class="btn btn-primary" id="saveAttendanceBtn">출석 저장</button>
+          <div style="text-align:center; margin-top: 8px;">
+            <button type="button" class="btn-danger-text" id="deleteRecordBtn">이 날짜 기록 삭제</button>
+          </div>
+        </div>
+        <p class="empty-note" style="padding: 8px 0 0; font-size:0.78rem;">
+          ※ 같은 날짜와 연습을 다시 저장하면 기존 기록이 덮어씌워집니다. 지각·불참 시 사유를 입력해 주세요.
+        </p>
+      </div>
+
+      <div class="app-footer">
+        <button type="button" class="admin-entry-btn" id="openAdminModalBtn">관리자 페이지</button>
       </div>
     </div>
 
-    <!-- 전체 연습 없음 (공휴일 / 행사) 설정 -->
-    <div class="holiday-box">
-      <label>
-        <input type="checkbox" id="noPracticeCheck" />
-        전체 연습 없음 (휴무 지정)
-      </label>
-      <select id="holidayPreset">
-        <option value="">사유 선택 또는 직접 입력</option>
-        <option value="대전도집회">대전도집회</option>
-        <option value="설 연휴">설 연휴</option>
-        <option value="추석 연휴">추석 연휴</option>
-        <option value="하계수련회">하계수련회</option>
-        <option value="특별새벽기도회">특별새벽기도회</option>
-      </select>
-      <input type="text" id="holidayReason" placeholder="예: 설 연휴, 대전도집회" style="flex:1; min-width:180px;" />
-    </div>
+    <!-- ==================== 관리자 페이지 ==================== -->
+    <div id="adminView" class="hidden">
+      <div class="page-header">
+        <div>
+          <h1>찬양대 관리자 페이지</h1>
+          <p>단원 명단, 특별 일정, 월별 출석 통계를 관리합니다.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="backToUserBtn">출석체크 화면으로 돌아가기</button>
+      </div>
 
-    <!-- 휴무 시 표시되는 배너 -->
-    <div class="holiday-banner" id="holidayBanner"></div>
+      <!-- 1. 단원 추가 및 설정 -->
+      <div class="card">
+        <div class="card-title">단원 추가 및 설정</div>
+        <div class="form-row-3">
+          <div>
+            <label class="field-label" for="newMemberName">이름</label>
+            <input type="text" id="newMemberName" placeholder="이름 입력" />
+          </div>
+          <div>
+            <label class="field-label" for="newMemberGender">성별 (표시용)</label>
+            <select id="newMemberGender">
+              <option value="여">여</option>
+              <option value="남">남</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="newMemberPart">파트</label>
+            <select id="newMemberPart">
+              <option value="지휘자">지휘자</option>
+              <option value="반주">반주</option>
+              <option value="소프라노">소프라노</option>
+              <option value="알토">알토</option>
+              <option value="테너">테너</option>
+              <option value="베이스">베이스</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="addMemberBtn" style="margin-top:12px;">단원 추가</button>
 
-    <!-- 출석 요약 -->
-    <div class="summary" id="summarySection">
-      <div class="stat-card"><span>전체 인원</span><strong id="statTotal">0</strong></div>
-      <div class="stat-card"><span>참석</span><strong id="statPresent" style="color:var(--present)">0</strong></div>
-      <div class="stat-card"><span>지각</span><strong id="statLate" style="color:var(--late)">0</strong></div>
-      <div class="stat-card"><span>불참</span><strong id="statAbsent" style="color:var(--absent)">0</strong></div>
-      <div class="stat-card"><span>미체크</span><strong id="statUnchecked" style="color:#94a3b8">0</strong></div>
-    </div>
+        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+          <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">등록된 단원 (<span id="adminMemberCount">0</span>명)</div>
+          <ul class="simple-list" id="adminMemberList"></ul>
+        </div>
+      </div>
 
-    <!-- 파트별 출석 리스트 -->
-    <div id="attendanceList"></div>
+      <!-- 2. 전체 단원 특별 일정 -->
+      <div class="card">
+        <div class="card-title">전체 단원 특별 일정</div>
+        <p class="card-desc">등록된 기간에 해당하는 날짜는 출석체크 화면 상단에 특별 일정 배너로 표시됩니다.</p>
+        <div class="form-grid">
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="specialType">일정 종류</label>
+              <select id="specialType">
+                <option value="연습 휴무">연습 휴무</option>
+                <option value="특별 행사">특별 행사</option>
+                <option value="명절 연휴">명절 연휴</option>
+                <option value="수련회/집회">수련회/집회</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="specialTitle">일정 이름</label>
+              <input type="text" id="specialTitle" placeholder="예: 추석 연휴, 대전도집회" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="specialStart">시작일</label>
+              <input type="date" id="specialStart" />
+            </div>
+            <div>
+              <label class="field-label" for="specialEnd">종료일</label>
+              <input type="date" id="specialEnd" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="addSpecialBtn">전체 일정 등록</button>
+        </div>
 
-    <!-- 대원 추가 -->
-    <div class="add-member-bar">
-      <strong>대원 추가:</strong>
-      <select id="newMemberPart">
-        <option value="지휘자">지휘자</option>
-        <option value="반주">반주</option>
-        <option value="소프라노">소프라노</option>
-        <option value="알토">알토</option>
-        <option value="테너">테너</option>
-        <option value="베이스">베이스</option>
-      </select>
-      <input type="text" id="newMemberName" placeholder="이름 입력" />
-      <button class="btn-primary" id="addMemberBtn">추가</button>
+        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+          <ul class="simple-list" id="adminSpecialList"></ul>
+        </div>
+      </div>
+
+      <!-- 3. 월별 출석 현황 -->
+      <div class="card">
+        <div class="card-title">
+          <span>월별 출석 현황</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input type="month" id="reportMonth" style="width:auto; padding:6px 8px; font-size:0.82rem;" />
+            <select id="reportPart" style="width:auto; padding:6px 8px; font-size:0.82rem;">
+              <option value="전체">전체 파트</option>
+              <option value="지휘자">지휘자</option>
+              <option value="반주">반주</option>
+              <option value="소프라노">소프라노</option>
+              <option value="알토">알토</option>
+              <option value="테너">테너</option>
+              <option value="베이스">베이스</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="exportCsvBtn">엑셀용 CSV 저장</button>
+          </div>
+        </div>
+        <p class="card-desc">선택한 월의 파트별 참석률, 출석·지각 비율, 특별 일정, 불참·지각 상세 내역입니다.</p>
+
+        <!-- 순수 CSS 막대그래프 1 -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>월간 파트별 참석률 그래프</span>
+            <span class="chart-sub">(참석+지각) / 전체 기록</span>
+          </div>
+          <div id="partRateChart"></div>
+        </div>
+
+        <!-- 순수 CSS 막대그래프 2 -->
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>월간 출석 · 지각 · 불참 그래프</span>
+            <span class="chart-sub">파랑: 참석 / 주황: 지각 / 빨강: 불참</span>
+          </div>
+          <div id="statusDistChart"></div>
+        </div>
+
+        <!-- 이번 달 특별 일정 -->
+        <div class="chart-box">
+          <div class="chart-title"><span>이번 달 특별 일정</span></div>
+          <ul class="simple-list" id="monthSpecialList"></ul>
+        </div>
+
+        <!-- 이번 달 불참 · 지각 상세 내역 -->
+        <div class="chart-box" style="margin-bottom:0;">
+          <div class="chart-title"><span>이번 달 불참 · 지각 상세 내역</span></div>
+          <ul class="simple-list" id="monthDetailList"></ul>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script>
-    const PARTS = ["지휘자", "반주", "소프라노", "알토", "테너", "베이스"];
-    const STORAGE_KEY = "choir_attendance_v1";
+  <!-- 관리자 비밀번호 모달 -->
+  <div id="pwModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>관리자 인증</h3>
+      <p>관리자 페이지 비밀번호 4자리를 입력하세요.</p>
+      <input type="password" id="adminPwInput" maxlength="4" inputmode="numeric" placeholder="비밀번호 4자리" />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelPwBtn">취소</button>
+        <button type="button" class="btn btn-primary" id="confirmPwBtn" style="width:auto;">확인</button>
+      </div>
+    </div>
+  </div>
 
-    // 초기 샘플 명단
-    const defaultData = {
-      members: [
-        { id: "m1", part: "지휘자", name: "홍길동" },
-        { id: "m2", part: "반주", name: "김반주" },
-        { id: "m3", part: "소프라노", name: "이소프" },
-        { id: "m4", part: "알토", name: "박알토" },
-        { id: "m5", part: "테너", name: "최테너" },
-        { id: "m6", part: "베이스", name: "정베이스" }
-      ],
-      records: {} // key: "YYYY-MM-DD_session" -> { noPractice, holidayReason, items: { memberId: { status, time, reason } } }
+  <div id="toast" class="toast">저장되었습니다.</div>
+
+  <!-- Firebase SDK (Compat 버전으로 단일 HTML에서 바로 사용 가능) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // [설정] Firebase Realtime Database 연동 정보
+    // Firebase 콘솔에서 발급받은 값으로 교체하면 즉시 실시간 공유가 활성화됩니다.
+    // 비워두면(예: apiKey가 "") 자동으로 현재 기기 localStorage로 동작합니다.
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
-    let currentSession = "wed";
+    const ADMIN_PASSWORD = "0091";
+    const PARTS = ["지휘자", "반주", "소프라노", "알토", "테너", "베이스"];
+    const SESSION_LABELS = {
+      wed_pm: "수요일 저녁 연습",
+      sun_am: "주일 오전 연습",
+      sun_pm: "주일 오후 연습"
+    };
+    const STORAGE_KEY = "choir_attendance_app_v2";
 
-    const datePicker = document.getElementById("datePicker");
-    datePicker.value = new Date().toISOString().split("T")[0];
+    const defaultState = {
+      members: [
+        { id: "m1", name: "홍길동", gender: "남", part: "지휘자" },
+        { id: "m2", name: "김반주", gender: "여", part: "반주" },
+        { id: "m3", name: "이소프", gender: "여", part: "소프라노" },
+        { id: "m4", name: "박알토", gender: "여", part: "알토" },
+        { id: "m5", name: "최테너", gender: "남", part: "테너" },
+        { id: "m6", name: "정베이스", gender: "남", part: "베이스" }
+      ],
+      records: {},   // key: "YYYY-MM-DD_session" -> { date, session, items: { memberId: { status, time, reason } } }
+      specials: []   // [{ id, type, title, start, end }]
+    };
 
-    function saveState() {
+    let state = loadLocalState();
+    let db = null;
+    let draftItems = {}; // 현재 화면에서 수정 중인 출석 데이터
+
+    // Firebase 초기화
+    function initFirebase() {
+      const badge = document.getElementById("syncBadge");
+      if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.database();
+          badge.textContent = "실시간 공유 연결됨";
+          badge.classList.add("live");
+
+          db.ref("choirData").on("value", (snapshot) => {
+            const val = snapshot.val();
+            if (val) {
+              state = {
+                members: Array.isArray(val.members) ? val.members : Object.values(val.members || {}),
+                records: val.records || {},
+                specials: Array.isArray(val.specials) ? val.specials : Object.values(val.specials || {})
+              };
+              saveLocalState();
+            } else {
+              // DB가 비어 있으면 초기 샘플 데이터 업로드
+              db.ref("choirData").set(state);
+            }
+            loadDraftForCurrentKey();
+            renderAll();
+          });
+        } catch (err) {
+          console.error("Firebase 연결 오류:", err);
+          badge.textContent = "로컬 저장 모드 (연결 확인 필요)";
+        }
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          members: parsed.members || [],
+          records: parsed.records || {},
+          specials: parsed.specials || []
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getRecordKey() {
-      return `${datePicker.value}_${currentSession}`;
-    }
-
-    function getCurrentRecord() {
-      const key = getRecordKey();
-      if (!state.records[key]) {
-        state.records[key] = { noPractice: false, holidayReason: "", items: {} };
+    function persistState(msg) {
+      saveLocalState();
+      if (db) {
+        db.ref("choirData").set(state)
+          .then(() => { if (msg) showToast(msg); })
+          .catch(() => showToast("서버 저장에 실패했습니다."));
+      } else {
+        if (msg) showToast(msg);
       }
-      return state.records[key];
     }
 
-    function render() {
-      const rec = getCurrentRecord();
-      const noPracticeCheck = document.getElementById("noPracticeCheck");
-      const holidayReason = document.getElementById("holidayReason");
-      const holidayBanner = document.getElementById("holidayBanner");
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const tz = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tz).toISOString().split("T")[0];
+    }
+
+    function getCurrentKey() {
+      const date = document.getElementById("dateInput").value;
+      const session = document.getElementById("sessionSelect").value;
+      return `${date}_${session}`;
+    }
+
+    function loadDraftForCurrentKey() {
+      const key = getCurrentKey();
+      const saved = state.records[key];
+      draftItems = saved && saved.items ? JSON.parse(JSON.stringify(saved.items)) : {};
+    }
+
+    // 특별 일정 기간 매칭
+    function findSpecialForDate(dateStr) {
+      if (!dateStr) return null;
+      return state.specials.find(s => dateStr >= s.start && dateStr <= s.end) || null;
+    }
+
+    // ==================== 렌더링: 일반 화면 ====================
+    function renderUserView() {
+      const date = document.getElementById("dateInput").value;
+      const recCount = Object.keys(state.records).length;
+      document.getElementById("sumRecords").textContent = `${recCount}회`;
+      document.getElementById("sumMembers").textContent = `${state.members.length}명`;
+
+      let selectedCount = 0;
+      state.members.forEach(m => {
+        const st = draftItems[m.id]?.status;
+        if (st === "참석" || st === "지각") selectedCount++;
+      });
+      document.getElementById("sumSelected").textContent = `${selectedCount}명`;
+
+      // 이전 기록 드롭다운
+      const historySelect = document.getElementById("historySelect");
+      const currentVal = getCurrentKey();
+      const keys = Object.keys(state.records).sort().reverse();
+      historySelect.innerHTML = `<option value="">기록된 날짜 선택 (${keys.length}건)</option>`;
+      keys.forEach(k => {
+        const r = state.records[k];
+        const label = `${r.date} · ${SESSION_LABELS[r.session] || r.session}`;
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = label;
+        if (k === currentVal) opt.selected = true;
+        historySelect.appendChild(opt);
+      });
+
+      // 특별 일정 배너
+      const special = findSpecialForDate(date);
+      const banner = document.getElementById("specialBanner");
+      if (special) {
+        banner.style.display = "block";
+        document.getElementById("specialBannerTitle").textContent = `[${special.type}] ${special.title}`;
+        document.getElementById("specialBannerDesc").textContent = `기간: ${special.start} ~ ${special.end}`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      // 파트별 출석 리스트
       const listEl = document.getElementById("attendanceList");
-      const summaryEl = document.getElementById("summarySection");
-
-      noPracticeCheck.checked = rec.noPractice;
-      holidayReason.value = rec.holidayReason || "";
-
-      if (rec.noPractice) {
-        holidayBanner.style.display = "block";
-        holidayBanner.textContent = `📢 연습 없음 (${rec.holidayReason || "사유 미입력"})`;
-        listEl.style.display = "none";
-        summaryEl.style.display = "none";
-        return;
-      }
-
-      holidayBanner.style.display = "none";
-      listEl.style.display = "block";
-      summaryEl.style.display = "grid";
-
-      let counts = { total: state.members.length, present: 0, late: 0, absent: 0, unchecked: 0 };
       listEl.innerHTML = "";
-
       PARTS.forEach(part => {
         const membersInPart = state.members.filter(m => m.part === part);
-        const section = document.createElement("div");
-        section.className = "part-section";
+        if (membersInPart.length === 0) return;
 
-        section.innerHTML = `
-          <div class="part-header">
-            <span>${part} (${membersInPart.length}명)</span>
+        const group = document.createElement("div");
+        group.className = "part-group";
+        group.innerHTML = `
+          <div class="part-group-header">
+            <span>${part}</span>
+            <span>${membersInPart.length}명</span>
           </div>
         `;
 
-        if (membersInPart.length === 0) {
-          section.innerHTML += `<div class="member-row" style="color:#94a3b8; font-size:0.9rem;">등록된 인원이 없습니다.</div>`;
-        } else {
-          membersInPart.forEach(member => {
-            const item = rec.items[member.id] || { status: "", time: "", reason: "" };
-            if (item.status === "참석") counts.present++;
-            else if (item.status === "지각") counts.late++;
-            else if (item.status === "불참") counts.absent++;
-            else counts.unchecked++;
+        membersInPart.forEach(member => {
+          const item = draftItems[member.id] || { status: "", time: "", reason: "" };
+          const row = document.createElement("div");
+          row.className = "member-row";
 
-            const row = document.createElement("div");
-            row.className = "member-row";
-
-            let detailHtml = "";
-            if (item.status === "지각") {
-              detailHtml = `
-                <div class="detail-inputs">
-                  <input type="time" value="${item.time || ""}" onchange="updateDetail('${member.id}', 'time', this.value)" title="도착 시간" />
-                  <input type="text" placeholder="지각 사유 (선택)" value="${item.reason || ""}" oninput="updateDetail('${member.id}', 'reason', this.value)" />
-                </div>
-              `;
-            } else if (item.status === "불참") {
-              detailHtml = `
-                <div class="detail-inputs">
-                  <input type="text" placeholder="불참 사유 작성" value="${item.reason || ""}" oninput="updateDetail('${member.id}', 'reason', this.value)" />
-                </div>
-              `;
-            }
-
-            row.innerHTML = `
-              <div style="display:flex; align-items:center; gap:10px;">
-                <span class="member-name">${member.name}</span>
-                <div class="status-group">
-                  <button class="status-btn present ${item.status === '참석' ? 'active' : ''}" onclick="setStatus('${member.id}', '참석')">참석</button>
-                  <button class="status-btn late ${item.status === '지각' ? 'active' : ''}" onclick="setStatus('${member.id}', '지각')">지각</button>
-                  <button class="status-btn absent ${item.status === '불참' ? 'active' : ''}" onclick="setStatus('${member.id}', '불참')">불참</button>
-                </div>
+          let detailHtml = "";
+          if (item.status === "지각") {
+            detailHtml = `
+              <div class="detail-inputs">
+                <input type="time" value="${item.time || ""}" onchange="setDraftDetail('${member.id}', 'time', this.value)" title="도착 시간" />
+                <input type="text" placeholder="지각 사유 입력 (선택)" value="${escapeHtml(item.reason || "")}" oninput="setDraftDetail('${member.id}', 'reason', this.value)" />
               </div>
-              ${detailHtml}
             `;
-            section.appendChild(row);
-          });
-        }
-        listEl.appendChild(section);
+          } else if (item.status === "불참") {
+            detailHtml = `
+              <div class="detail-inputs">
+                <input type="text" placeholder="불참 사유 입력" value="${escapeHtml(item.reason || "")}" oninput="setDraftDetail('${member.id}', 'reason', this.value)" />
+              </div>
+            `;
+          }
+
+          row.innerHTML = `
+            <div class="member-main">
+              <div class="member-info">
+                <span>${escapeHtml(member.name)}</span>
+                <span class="gender-tag">${escapeHtml(member.gender || "")}</span>
+              </div>
+              <div class="status-group">
+                <button type="button" class="status-btn present ${item.status === "참석" ? "active" : ""}" onclick="setDraftStatus('${member.id}', '참석')">참석</button>
+                <button type="button" class="status-btn late ${item.status === "지각" ? "active" : ""}" onclick="setDraftStatus('${member.id}', '지각')">지각</button>
+                <button type="button" class="status-btn absent ${item.status === "불참" ? "active" : ""}" onclick="setDraftStatus('${member.id}', '불참')">불참</button>
+              </div>
+            </div>
+            ${detailHtml}
+          `;
+          group.appendChild(row);
+        });
+        listEl.appendChild(group);
       });
 
-      document.getElementById("statTotal").textContent = counts.total;
-      document.getElementById("statPresent").textContent = counts.present;
-      document.getElementById("statLate").textContent = counts.late;
-      document.getElementById("statAbsent").textContent = counts.absent;
-      document.getElementById("statUnchecked").textContent = counts.unchecked;
+      if (state.members.length === 0) {
+        listEl.innerHTML = `<div class="empty-note">등록된 단원이 없습니다. 관리자 페이지에서 단원을 추가해 주세요.</div>`;
+      }
     }
 
-    window.setStatus = (memberId, status) => {
-      const rec = getCurrentRecord();
-      if (!rec.items[memberId]) rec.items[memberId] = { status: "", time: "", reason: "" };
-      rec.items[memberId].status = rec.items[memberId].status === status ? "" : status;
-      if (rec.items[memberId].status === "참석") {
-        rec.items[memberId].time = "";
-        rec.items[memberId].reason = "";
+    window.setDraftStatus = (memberId, status) => {
+      if (!draftItems[memberId]) draftItems[memberId] = { status: "", time: "", reason: "" };
+      draftItems[memberId].status = draftItems[memberId].status === status ? "" : status;
+      if (draftItems[memberId].status === "참석" || draftItems[memberId].status === "") {
+        draftItems[memberId].time = "";
+        draftItems[memberId].reason = "";
       }
-      saveState();
-      render();
+      renderUserView();
     };
 
-    window.updateDetail = (memberId, field, value) => {
-      const rec = getCurrentRecord();
-      if (!rec.items[memberId]) rec.items[memberId] = { status: "", time: "", reason: "" };
-      rec.items[memberId][field] = value;
-      saveState();
+    window.setDraftDetail = (memberId, field, value) => {
+      if (!draftItems[memberId]) draftItems[memberId] = { status: "", time: "", reason: "" };
+      draftItems[memberId][field] = value;
     };
 
-    datePicker.addEventListener("change", render);
+    // ==================== 렌더링: 관리자 페이지 ====================
+    function renderAdminView() {
+      // 단원 목록
+      document.getElementById("adminMemberCount").textContent = state.members.length;
+      const memberList = document.getElementById("adminMemberList");
+      if (state.members.length === 0) {
+        memberList.innerHTML = `<li class="empty-note" style="display:block;">등록된 단원이 없습니다.</li>`;
+      } else {
+        memberList.innerHTML = state.members.map(m => `
+          <li>
+            <span><strong>${escapeHtml(m.name)}</strong> <span class="gender-tag">${escapeHtml(m.gender || "")}</span> · ${escapeHtml(m.part)}</span>
+            <button type="button" class="btn-danger-text" onclick="deleteMember('${m.id}')">삭제</button>
+          </li>
+        `).join("");
+      }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentSession = btn.dataset.session;
-        render();
+      // 특별 일정 목록
+      const specialList = document.getElementById("adminSpecialList");
+      if (state.specials.length === 0) {
+        specialList.innerHTML = `<li class="empty-note" style="display:block;">등록된 특별 일정이 없습니다.</li>`;
+      } else {
+        const sorted = [...state.specials].sort((a, b) => a.start.localeCompare(b.start));
+        specialList.innerHTML = sorted.map(s => `
+          <li>
+            <div>
+              <strong>[${escapeHtml(s.type)}] ${escapeHtml(s.title)}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${s.start} ~ ${s.end}</div>
+            </div>
+            <button type="button" class="btn-danger-text" onclick="deleteSpecial('${s.id}')">삭제</button>
+          </li>
+        `).join("");
+      }
+
+      renderMonthlyReport();
+    }
+
+    function renderMonthlyReport() {
+      const month = document.getElementById("reportMonth").value;
+      const partFilter = document.getElementById("reportPart").value;
+
+      const monthRecords = Object.values(state.records)
+        .filter(r => r.date && r.date.startsWith(month))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const filteredMembers = partFilter === "전체"
+        ? state.members
+        : state.members.filter(m => m.part === partFilter);
+
+      // 파트별 참석률 집계
+      const partRateChart = document.getElementById("partRateChart");
+      const statusDistChart = document.getElementById("statusDistChart");
+      const partStats = {};
+      PARTS.forEach(p => { partStats[p] = { present: 0, late: 0, absent: 0, total: 0 }; });
+
+      const detailItems = [];
+
+      monthRecords.forEach(rec => {
+        const items = rec.items || {};
+        filteredMembers.forEach(m => {
+          const entry = items[m.id];
+          if (!entry || !entry.status) return;
+          const st = partStats[m.part];
+          if (!st) return;
+          st.total++;
+          if (entry.status === "참석") st.present++;
+          else if (entry.status === "지각") {
+            st.late++;
+            detailItems.push({ date: rec.date, session: SESSION_LABELS[rec.session] || rec.session, member: m, entry });
+          } else if (entry.status === "불참") {
+            st.absent++;
+            detailItems.push({ date: rec.date, session: SESSION_LABELS[rec.session] || rec.session, member: m, entry });
+          }
+        });
       });
-    });
 
-    document.getElementById("noPracticeCheck").addEventListener("change", (e) => {
-      const rec = getCurrentRecord();
-      rec.noPractice = e.target.checked;
-      saveState();
-      render();
-    });
+      const targetParts = partFilter === "전체" ? PARTS : [partFilter];
+      partRateChart.innerHTML = targetParts.map(p => {
+        const st = partStats[p];
+        const rate = st.total > 0 ? Math.round(((st.present + st.late) / st.total) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-label-line">
+              <span>${p}</span>
+              <strong>${rate}% <span style="font-weight:400; color:var(--muted);">(${st.present + st.late}/${st.total})</span></strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill slate" style="width:${rate}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-    document.getElementById("holidayPreset").addEventListener("change", (e) => {
-      if (e.target.value) {
-        const rec = getCurrentRecord();
-        rec.holidayReason = e.target.value;
-        rec.noPractice = true;
-        saveState();
-        render();
+      statusDistChart.innerHTML = targetParts.map(p => {
+        const st = partStats[p];
+        const pPct = st.total > 0 ? (st.present / st.total) * 100 : 0;
+        const lPct = st.total > 0 ? (st.late / st.total) * 100 : 0;
+        const aPct = st.total > 0 ? (st.absent / st.total) * 100 : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-label-line">
+              <span>${p}</span>
+              <span style="color:var(--muted);">참석 ${st.present} · 지각 ${st.late} · 불참 ${st.absent}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill present" style="width:${pPct}%"></div>
+              <div class="bar-fill late" style="width:${lPct}%"></div>
+              <div class="bar-fill absent" style="width:${aPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 이번 달 특별 일정
+      const monthSpecials = state.specials.filter(s =>
+        (s.start && s.start.startsWith(month)) || (s.end && s.end.startsWith(month))
+      );
+      const monthSpecialList = document.getElementById("monthSpecialList");
+      if (monthSpecials.length === 0) {
+        monthSpecialList.innerHTML = `<li class="empty-note" style="display:block;">해당 월에 등록된 특별 일정이 없습니다.</li>`;
+      } else {
+        monthSpecialList.innerHTML = monthSpecials.map(s => `
+          <li>
+            <span><strong>[${escapeHtml(s.type)}] ${escapeHtml(s.title)}</strong></span>
+            <span style="color:var(--muted); font-size:0.8rem;">${s.start} ~ ${s.end}</span>
+          </li>
+        `).join("");
       }
-    });
 
-    document.getElementById("holidayReason").addEventListener("input", (e) => {
-      const rec = getCurrentRecord();
-      rec.holidayReason = e.target.value;
-      saveState();
-      if (rec.noPractice) {
-        document.getElementById("holidayBanner").textContent = `📢 연습 없음 (${rec.holidayReason || "사유 미입력"})`;
+      // 불참·지각 상세 내역
+      const monthDetailList = document.getElementById("monthDetailList");
+      if (detailItems.length === 0) {
+        monthDetailList.innerHTML = `<li class="empty-note" style="display:block;">불참 및 지각 내역이 없습니다.</li>`;
+      } else {
+        monthDetailList.innerHTML = detailItems.map(d => {
+          const badgeColor = d.entry.status === "지각" ? "var(--late)" : "var(--absent)";
+          const timeText = d.entry.time ? ` (${d.entry.time} 도착)` : "";
+          const reasonText = d.entry.reason ? ` · ${escapeHtml(d.entry.reason)}` : "";
+          return `
+            <li>
+              <div>
+                <span style="color:${badgeColor}; font-weight:700;">[${d.entry.status}]</span>
+                <strong>${escapeHtml(d.member.name)}</strong> (${d.member.part})${timeText}${reasonText}
+              </div>
+              <span style="color:var(--muted); font-size:0.78rem; white-space:nowrap;">${d.date} ${d.session.replace(" 연습", "")}</span>
+            </li>
+          `;
+        }).join("");
       }
+    }
+
+    window.deleteMember = (id) => {
+      if (!confirm("이 단원을 삭제하시겠습니까?")) return;
+      state.members = state.members.filter(m => m.id !== id);
+      persistState("단원이 삭제되었습니다.");
+      renderAll();
+    };
+
+    window.deleteSpecial = (id) => {
+      if (!confirm("이 특별 일정을 삭제하시겠습니까?")) return;
+      state.specials = state.specials.filter(s => s.id !== id);
+      persistState("특별 일정이 삭제되었습니다.");
+      renderAll();
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function renderAll() {
+      renderUserView();
+      renderAdminView();
+    }
+
+    // ==================== 이벤트 바인딩 ====================
+    document.getElementById("dateInput").value = todayISO();
+    document.getElementById("reportMonth").value = todayISO().slice(0, 7);
+    document.getElementById("specialStart").value = todayISO();
+    document.getElementById("specialEnd").value = todayISO();
+
+    document.getElementById("dateInput").addEventListener("change", () => {
+      loadDraftForCurrentKey();
+      renderUserView();
+    });
+    document.getElementById("sessionSelect").addEventListener("change", () => {
+      loadDraftForCurrentKey();
+      renderUserView();
+    });
+    document.getElementById("historySelect").addEventListener("change", (e) => {
+      const key = e.target.value;
+      if (!key || !state.records[key]) return;
+      document.getElementById("dateInput").value = state.records[key].date;
+      document.getElementById("sessionSelect").value = state.records[key].session;
+      loadDraftForCurrentKey();
+      renderUserView();
     });
 
+    document.getElementById("selectAllPresentBtn").addEventListener("click", () => {
+      state.members.forEach(m => {
+        draftItems[m.id] = { status: "참석", time: "", reason: "" };
+      });
+      renderUserView();
+    });
+
+    document.getElementById("clearAllStatusBtn").addEventListener("click", () => {
+      draftItems = {};
+      renderUserView();
+    });
+
+    document.getElementById("saveAttendanceBtn").addEventListener("click", () => {
+      const date = document.getElementById("dateInput").value;
+      const session = document.getElementById("sessionSelect").value;
+      if (!date) return alert("날짜를 선택해 주세요.");
+      const key = `${date}_${session}`;
+      state.records[key] = { date, session, items: JSON.parse(JSON.stringify(draftItems)) };
+      persistState("출석이 저장되었습니다.");
+      renderAll();
+    });
+
+    document.getElementById("deleteRecordBtn").addEventListener("click", () => {
+      const key = getCurrentKey();
+      if (!state.records[key]) return showToast("삭제할 저장 기록이 없습니다.");
+      if (!confirm("선택한 날짜의 출석 기록을 삭제하시겠습니까?")) return;
+      delete state.records[key];
+      draftItems = {};
+      persistState("기록이 삭제되었습니다.");
+      renderAll();
+    });
+
+    // 관리자 인증 모달
+    const pwModal = document.getElementById("pwModal");
+    const adminPwInput = document.getElementById("adminPwInput");
+
+    document.getElementById("openAdminModalBtn").addEventListener("click", () => {
+      adminPwInput.value = "";
+      pwModal.classList.add("open");
+      setTimeout(() => adminPwInput.focus(), 50);
+    });
+    document.getElementById("cancelPwBtn").addEventListener("click", () => {
+      pwModal.classList.remove("open");
+    });
+    function tryLoginAdmin() {
+      if (adminPwInput.value === ADMIN_PASSWORD) {
+        pwModal.classList.remove("open");
+        document.getElementById("userView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        renderAdminView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        alert("비밀번호가 올바르지 않습니다.");
+        adminPwInput.value = "";
+        adminPwInput.focus();
+      }
+    }
+    document.getElementById("confirmPwBtn").addEventListener("click", tryLoginAdmin);
+    adminPwInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryLoginAdmin();
+    });
+
+    document.getElementById("backToUserBtn").addEventListener("click", () => {
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("userView").classList.remove("hidden");
+      loadDraftForCurrentKey();
+      renderUserView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 단원 추가
     document.getElementById("addMemberBtn").addEventListener("click", () => {
-      const part = document.getElementById("newMemberPart").value;
       const name = document.getElementById("newMemberName").value.trim();
-      if (!name) return alert("이름을 입력해 주세요.");
-      state.members.push({ id: "m_" + Date.now(), part, name });
+      const gender = document.getElementById("newMemberGender").value;
+      const part = document.getElementById("newMemberPart").value;
+      if (!name) return alert("단원 이름을 입력해 주세요.");
+      state.members.push({ id: "m_" + Date.now(), name, gender, part });
       document.getElementById("newMemberName").value = "";
-      saveState();
-      render();
+      persistState("단원이 추가되었습니다.");
+      renderAll();
     });
 
-    render();
+    // 특별 일정 등록
+    document.getElementById("addSpecialBtn").addEventListener("click", () => {
+      const type = document.getElementById("specialType").value;
+      const title = document.getElementById("specialTitle").value.trim();
+      const start = document.getElementById("specialStart").value;
+      const end = document.getElementById("specialEnd").value;
+      if (!title || !start || !end) return alert("일정 이름과 시작일/종료일을 모두 입력해 주세요.");
+      if (end < start) return alert("종료일은 시작일 이후여야 합니다.");
+      state.specials.push({ id: "sp_" + Date.now(), type, title, start, end });
+      document.getElementById("specialTitle").value = "";
+      persistState("특별 일정이 등록되었습니다.");
+      renderAll();
+    });
+
+    // 월별 필터 변경
+    document.getElementById("reportMonth").addEventListener("change", renderMonthlyReport);
+    document.getElementById("reportPart").addEventListener("change", renderMonthlyReport);
+
+    // CSV 내보내기
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const month = document.getElementById("reportMonth").value;
+      const partFilter = document.getElementById("reportPart").value;
+      const rows = [["날짜", "연습종류", "파트", "이름", "성별", "출석상태", "지각시간", "사유"]];
+
+      Object.values(state.records)
+        .filter(r => r.date && r.date.startsWith(month))
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .forEach(rec => {
+          state.members
+            .filter(m => partFilter === "전체" || m.part === partFilter)
+            .forEach(m => {
+              const entry = (rec.items || {})[m.id];
+              if (!entry || !entry.status) return;
+              rows.push([
+                rec.date,
+                SESSION_LABELS[rec.session] || rec.session,
+                m.part,
+                m.name,
+                m.gender || "",
+                entry.status,
+                entry.time || "",
+                entry.reason || ""
+              ]);
+            });
+        });
+
+      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `찬양대_출석현황_${month}_${partFilter}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // 초기 실행
+    loadDraftForCurrentKey();
+    renderAll();
+    initFirebase();
   </script>
 </body>
 </html>
