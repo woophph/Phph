@@ -138,11 +138,6 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .form-row-3 {
-      display: grid;
-      grid-template-columns: 1.4fr 0.8fr 1fr;
-      gap: 10px;
-    }
     label.field-label {
       display: block;
       font-size: 0.82rem;
@@ -170,6 +165,25 @@
       border-color: var(--accent);
     }
 
+    /* Search Bar */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      padding-left: 34px;
+    }
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -195,6 +209,14 @@
       padding: 11px;
     }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent-soft {
+      background: var(--present-soft);
+      border-color: #bfdbfe;
+      color: var(--present);
+    }
+    .btn-accent-soft:hover {
+      background: #dbeafe;
+    }
     .btn-danger-text {
       background: transparent;
       border: none;
@@ -210,7 +232,6 @@
       font-size: 0.8rem;
       border-radius: 7px;
     }
-    .btn-block { width: 100%; }
 
     /* Special Notice Banner */
     .special-banner {
@@ -270,14 +291,6 @@
       gap: 6px;
       font-size: 0.93rem;
       font-weight: 600;
-    }
-    .gender-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: #f3f4f6;
-      padding: 2px 6px;
-      border-radius: 5px;
     }
     .status-group {
       display: flex;
@@ -463,7 +476,7 @@
 
     @media (max-width: 600px) {
       .summary-grid { grid-template-columns: repeat(3, 1fr); }
-      .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -474,7 +487,7 @@
       <div class="page-header">
         <div>
           <h1>찬양대 출석부</h1>
-          <p>오늘 연습에 참여한 대원을 체크하고 저장해 주세요.</p>
+          <p>지각·불참자를 먼저 체크한 뒤 '나머지 참석' 버튼을 눌러 저장하세요.</p>
         </div>
         <span id="syncBadge" class="sync-badge">로컬 저장 모드</span>
       </div>
@@ -530,11 +543,18 @@
       <div class="card">
         <div class="card-title">
           <span>대원 출석 체크</span>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-accent-soft" id="markRestPresentBtn">나머지 참석</button>
             <button type="button" class="btn btn-sm" id="selectAllPresentBtn">전체 참석</button>
             <button type="button" class="btn btn-sm" id="clearAllStatusBtn">전체 해제</button>
           </div>
         </div>
+
+        <!-- 대원 검색창 -->
+        <div class="search-box">
+          <input type="text" id="userSearchInput" placeholder="대원 이름 또는 파트 검색..." />
+        </div>
+
         <div id="attendanceList"></div>
 
         <div style="margin-top: 16px;">
@@ -566,17 +586,10 @@
       <!-- 1. 단원 추가 및 설정 -->
       <div class="card">
         <div class="card-title">단원 추가 및 설정</div>
-        <div class="form-row-3">
+        <div class="form-row-2">
           <div>
             <label class="field-label" for="newMemberName">이름</label>
             <input type="text" id="newMemberName" placeholder="이름 입력" />
-          </div>
-          <div>
-            <label class="field-label" for="newMemberGender">성별 (표시용)</label>
-            <select id="newMemberGender">
-              <option value="여">여</option>
-              <option value="남">남</option>
-            </select>
           </div>
           <div>
             <label class="field-label" for="newMemberPart">파트</label>
@@ -593,7 +606,12 @@
         <button type="button" class="btn btn-primary" id="addMemberBtn" style="margin-top:12px;">단원 추가</button>
 
         <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
-          <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">등록된 단원 (<span id="adminMemberCount">0</span>명)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="font-size:0.84rem; font-weight:700;">등록된 단원 (<span id="adminMemberCount">0</span>명)</div>
+          </div>
+          <div class="search-box" style="margin-bottom:6px;">
+            <input type="text" id="adminSearchInput" placeholder="등록된 단원 이름 또는 파트 검색..." />
+          </div>
           <ul class="simple-list" id="adminMemberList"></ul>
         </div>
       </div>
@@ -731,16 +749,16 @@
       sun_am: "주일 오전 연습",
       sun_pm: "주일 오후 연습"
     };
-    const STORAGE_KEY = "choir_attendance_app_v2";
+    const STORAGE_KEY = "choir_attendance_app_v3";
 
     const defaultState = {
       members: [
-        { id: "m1", name: "홍길동", gender: "남", part: "지휘자" },
-        { id: "m2", name: "김반주", gender: "여", part: "반주" },
-        { id: "m3", name: "이소프", gender: "여", part: "소프라노" },
-        { id: "m4", name: "박알토", gender: "여", part: "알토" },
-        { id: "m5", name: "최테너", gender: "남", part: "테너" },
-        { id: "m6", name: "정베이스", gender: "남", part: "베이스" }
+        { id: "m1", name: "홍길동", part: "지휘자" },
+        { id: "m2", name: "김반주", part: "반주" },
+        { id: "m3", name: "이소프", part: "소프라노" },
+        { id: "m4", name: "박알토", part: "알토" },
+        { id: "m5", name: "최테너", part: "테너" },
+        { id: "m6", name: "정베이스", part: "베이스" }
       ],
       records: {},   // key: "YYYY-MM-DD_session" -> { date, session, items: { memberId: { status, time, reason } } }
       specials: []   // [{ id, type, title, start, end }]
@@ -770,7 +788,6 @@
               };
               saveLocalState();
             } else {
-              // DB가 비어 있으면 초기 샘플 데이터 업로드
               db.ref("choirData").set(state);
             }
             loadDraftForCurrentKey();
@@ -838,15 +855,24 @@
       draftItems = saved && saved.items ? JSON.parse(JSON.stringify(saved.items)) : {};
     }
 
-    // 특별 일정 기간 매칭
     function findSpecialForDate(dateStr) {
       if (!dateStr) return null;
       return state.specials.find(s => dateStr >= s.start && dateStr <= s.end) || null;
     }
 
+    function matchesQuery(member, query) {
+      if (!query) return true;
+      const q = query.trim().toLowerCase();
+      return (
+        (member.name || "").toLowerCase().includes(q) ||
+        (member.part || "").toLowerCase().includes(q)
+      );
+    }
+
     // ==================== 렌더링: 일반 화면 ====================
     function renderUserView() {
       const date = document.getElementById("dateInput").value;
+      const searchQuery = document.getElementById("userSearchInput").value;
       const recCount = Object.keys(state.records).length;
       document.getElementById("sumRecords").textContent = `${recCount}회`;
       document.getElementById("sumMembers").textContent = `${state.members.length}명`;
@@ -884,12 +910,15 @@
         banner.style.display = "none";
       }
 
-      // 파트별 출석 리스트
+      // 파트별 출석 리스트 (검색 필터 적용)
       const listEl = document.getElementById("attendanceList");
       listEl.innerHTML = "";
+      let visibleCount = 0;
+
       PARTS.forEach(part => {
-        const membersInPart = state.members.filter(m => m.part === part);
+        const membersInPart = state.members.filter(m => m.part === part && matchesQuery(m, searchQuery));
         if (membersInPart.length === 0) return;
+        visibleCount += membersInPart.length;
 
         const group = document.createElement("div");
         group.className = "part-group";
@@ -925,7 +954,6 @@
             <div class="member-main">
               <div class="member-info">
                 <span>${escapeHtml(member.name)}</span>
-                <span class="gender-tag">${escapeHtml(member.gender || "")}</span>
               </div>
               <div class="status-group">
                 <button type="button" class="status-btn present ${item.status === "참석" ? "active" : ""}" onclick="setDraftStatus('${member.id}', '참석')">참석</button>
@@ -942,6 +970,8 @@
 
       if (state.members.length === 0) {
         listEl.innerHTML = `<div class="empty-note">등록된 단원이 없습니다. 관리자 페이지에서 단원을 추가해 주세요.</div>`;
+      } else if (visibleCount === 0) {
+        listEl.innerHTML = `<div class="empty-note">검색 결과가 없습니다.</div>`;
       }
     }
 
@@ -962,15 +992,19 @@
 
     // ==================== 렌더링: 관리자 페이지 ====================
     function renderAdminView() {
-      // 단원 목록
+      const adminQuery = document.getElementById("adminSearchInput").value;
+      const filtered = state.members.filter(m => matchesQuery(m, adminQuery));
+
       document.getElementById("adminMemberCount").textContent = state.members.length;
       const memberList = document.getElementById("adminMemberList");
       if (state.members.length === 0) {
         memberList.innerHTML = `<li class="empty-note" style="display:block;">등록된 단원이 없습니다.</li>`;
+      } else if (filtered.length === 0) {
+        memberList.innerHTML = `<li class="empty-note" style="display:block;">검색 결과가 없습니다.</li>`;
       } else {
-        memberList.innerHTML = state.members.map(m => `
+        memberList.innerHTML = filtered.map(m => `
           <li>
-            <span><strong>${escapeHtml(m.name)}</strong> <span class="gender-tag">${escapeHtml(m.gender || "")}</span> · ${escapeHtml(m.part)}</span>
+            <span><strong>${escapeHtml(m.name)}</strong> · ${escapeHtml(m.part)}</span>
             <button type="button" class="btn-danger-text" onclick="deleteMember('${m.id}')">삭제</button>
           </li>
         `).join("");
@@ -1008,7 +1042,6 @@
         ? state.members
         : state.members.filter(m => m.part === partFilter);
 
-      // 파트별 참석률 집계
       const partRateChart = document.getElementById("partRateChart");
       const statusDistChart = document.getElementById("statusDistChart");
       const partStats = {};
@@ -1158,6 +1191,24 @@
       renderUserView();
     });
 
+    // 검색창 실시간 필터
+    document.getElementById("userSearchInput").addEventListener("input", renderUserView);
+    document.getElementById("adminSearchInput").addEventListener("input", renderAdminView);
+
+    // 지각·불참 제외 나머지 인원만 참석 처리
+    document.getElementById("markRestPresentBtn").addEventListener("click", () => {
+      let count = 0;
+      state.members.forEach(m => {
+        const cur = draftItems[m.id]?.status;
+        if (!cur) {
+          draftItems[m.id] = { status: "참석", time: "", reason: "" };
+          count++;
+        }
+      });
+      renderUserView();
+      showToast(count > 0 ? `미체크 ${count}명을 참석 처리했습니다.` : "이미 모든 인원이 체크되어 있습니다.");
+    });
+
     document.getElementById("selectAllPresentBtn").addEventListener("click", () => {
       state.members.forEach(m => {
         draftItems[m.id] = { status: "참석", time: "", reason: "" };
@@ -1231,10 +1282,9 @@
     // 단원 추가
     document.getElementById("addMemberBtn").addEventListener("click", () => {
       const name = document.getElementById("newMemberName").value.trim();
-      const gender = document.getElementById("newMemberGender").value;
       const part = document.getElementById("newMemberPart").value;
       if (!name) return alert("단원 이름을 입력해 주세요.");
-      state.members.push({ id: "m_" + Date.now(), name, gender, part });
+      state.members.push({ id: "m_" + Date.now(), name, part });
       document.getElementById("newMemberName").value = "";
       persistState("단원이 추가되었습니다.");
       renderAll();
@@ -1262,7 +1312,7 @@
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const month = document.getElementById("reportMonth").value;
       const partFilter = document.getElementById("reportPart").value;
-      const rows = [["날짜", "연습종류", "파트", "이름", "성별", "출석상태", "지각시간", "사유"]];
+      const rows = [["날짜", "연습종류", "파트", "이름", "출석상태", "지각시간", "사유"]];
 
       Object.values(state.records)
         .filter(r => r.date && r.date.startsWith(month))
@@ -1278,7 +1328,6 @@
                 SESSION_LABELS[rec.session] || rec.session,
                 m.part,
                 m.name,
-                m.gender || "",
                 entry.status,
                 entry.time || "",
                 entry.reason || ""
