@@ -1287,7 +1287,12 @@
       persistState("단원이 추가되었습니다.");
       renderAll();
     });
-
+    document.getElementById("newMemberName").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        document.getElementById("addMemberBtn").click();
+      }
+    });
     document.getElementById("addSpecialBtn").addEventListener("click", () => {
       const type = document.getElementById("specialType").value;
       const title = document.getElementById("specialTitle").value.trim();
