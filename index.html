@@ -588,7 +588,7 @@
         <div class="card-title">단원 추가 및 설정</div>
         <div class="form-row-2">
           <div>
-            <label class="field-label" for="newMemberName">이름</label>
+            <label class="field-label" for="newMemberName">이름 (입력 후 엔터로 바로 추가)</label>
             <input type="text" id="newMemberName" placeholder="이름 입력" />
           </div>
           <div>
@@ -889,7 +889,6 @@
       });
       document.getElementById("sumSelected").textContent = `${selectedCount}명`;
 
-      // 이전 기록 드롭다운
       const historySelect = document.getElementById("historySelect");
       const currentVal = getCurrentKey();
       const keys = Object.keys(state.records).sort().reverse();
@@ -904,7 +903,6 @@
         historySelect.appendChild(opt);
       });
 
-      // 특별 일정 배너
       const special = findSpecialForDate(date);
       const banner = document.getElementById("specialBanner");
       if (special) {
@@ -915,7 +913,6 @@
         banner.style.display = "none";
       }
 
-      // 파트별 출석 리스트 (검색 필터 적용)
       const listEl = document.getElementById("attendanceList");
       listEl.innerHTML = "";
       let visibleCount = 0;
@@ -1278,21 +1275,27 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    document.getElementById("addMemberBtn").addEventListener("click", () => {
-      const name = document.getElementById("newMemberName").value.trim();
+    // 단원 추가 (버튼 클릭 + 엔터 키 지원)
+    function addMember() {
+      const nameInput = document.getElementById("newMemberName");
+      const name = nameInput.value.trim();
       const part = document.getElementById("newMemberPart").value;
       if (!name) return alert("단원 이름을 입력해 주세요.");
       state.members.push({ id: "m_" + Date.now(), name, part });
-      document.getElementById("newMemberName").value = "";
+      nameInput.value = "";
+      nameInput.focus();
       persistState("단원이 추가되었습니다.");
       renderAll();
-    });
+    }
+
+    document.getElementById("addMemberBtn").addEventListener("click", addMember);
     document.getElementById("newMemberName").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.isComposing) {
         e.preventDefault();
-        document.getElementById("addMemberBtn").click();
+        addMember();
       }
     });
+
     document.getElementById("addSpecialBtn").addEventListener("click", () => {
       const type = document.getElementById("specialType").value;
       const title = document.getElementById("specialTitle").value.trim();
