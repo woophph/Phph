@@ -209,6 +209,17 @@
       padding: 11px;
     }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-copy {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+    .btn-copy:hover {
+      background: #f1f5f9;
+    }
     .btn-accent-soft {
       background: var(--present-soft);
       border-color: #bfdbfe;
@@ -559,6 +570,7 @@
 
         <div style="margin-top: 16px;">
           <button type="button" class="btn btn-primary" id="saveAttendanceBtn">출석 저장</button>
+          <button type="button" class="btn btn-copy" id="copySummaryBtn">출석현황 복사</button>
           <div style="text-align:center; margin-top: 8px;">
             <button type="button" class="btn-danger-text" id="deleteRecordBtn">이 날짜 기록 삭제</button>
           </div>
@@ -872,6 +884,90 @@
         (member.name || "").toLowerCase().includes(q) ||
         (member.part || "").toLowerCase().includes(q)
       );
+    }
+
+    // ==================== 출석현황 복사 텍스트 생성 ====================
+    function buildSummaryCopyText() {
+      const dateVal = document.getElementById("dateInput").value;
+      if (!dateVal) return "";
+      const [y, m, d] = dateVal.split("-");
+      const dateText = `${y}년 ${Number(m)}월 ${Number(d)}일`;
+
+      const sessionVal = document.getElementById("sessionSelect").value;
+      const copySessionLabels = {
+        wed_pm: "수요일 저녁연습",
+        sun_am: "주일 오전연습",
+        sun_pm: "주일 오후연습"
+      };
+      const sessionText = copySessionLabels[sessionVal] || SESSION_LABELS[sessionVal] || "";
+
+      const total = state.members.length;
+      let presentCount = 0;
+      let lateCount = 0;
+      let absentCount = 0;
+
+      const copyParts = ["지휘자", "반주", "소프라노", "알토", "테너", "베이스"];
+      const lateByPart = {};
+      const absentByPart = {};
+      copyParts.forEach(p => {
+        lateByPart[p] = [];
+        absentByPart[p] = [];
+      });
+
+      state.members.forEach(member => {
+        const st = draftItems[member.id]?.status;
+        if (st === "참석") {
+          presentCount++;
+        } else if (st === "지각") {
+          lateCount++;
+          if (lateByPart[member.part]) lateByPart[member.part].push(member.name);
+        } else if (st === "불참") {
+          absentCount++;
+          if (absentByPart[member.part]) absentByPart[member.part].push(member.name);
+        }
+      });
+
+      // 해당 인원이 있는 파트만 표시 (없으면 자동 제외)
+      const formatNonEmptyParts = (map) =>
+        copyParts
+          .filter(p => map[p].length > 0)
+          .map(p => `[${p} ${map[p].join(",")}]`)
+          .join(", ");
+
+      const lateText = formatNonEmptyParts(lateByPart);
+      const absentText = formatNonEmptyParts(absentByPart);
+
+      const lateLine = lateText ? `지각자 ${lateCount}명 ${lateText}` : `지각자 ${lateCount}명`;
+      const absentLine = absentText ? `불참자 ${absentCount}명 ${absentText}` : `불참자 ${absentCount}명`;
+
+      return [
+        `${dateText} ${sessionText} 출석현황`,
+        `총원 ${total}명, 참석 ${presentCount}명, 지각 ${lateCount}명, 불참 ${absentCount}명`,
+        lateLine,
+        absentLine
+      ].join("\n");
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise((resolve, reject) => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy") ? resolve() : reject();
+        } catch (err) {
+          reject(err);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
     }
 
     // ==================== 렌더링: 일반 화면 ====================
@@ -1226,6 +1322,15 @@
       state.records[key] = { date, session, items: JSON.parse(JSON.stringify(draftItems)) };
       persistState("출석이 저장되었습니다.");
       renderAll();
+    });
+
+    // 출석현황 복사 버튼
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const text = buildSummaryCopyText();
+      if (!text) return alert("날짜를 선택해 주세요.");
+      copyTextToClipboard(text)
+        .then(() => showToast("출석현황이 복사되었습니다."))
+        .catch(() => alert("복사에 실패했습니다. 브라우저 권한을 확인해 주세요."));
     });
 
     document.getElementById("deleteRecordBtn").addEventListener("click", () => {
